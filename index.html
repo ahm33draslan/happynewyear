@@ -221,11 +221,26 @@
   .footer .vibes { font-size: 54px; color: var(--gold-light); text-shadow: 0 4px 16px rgba(0,0,0,.25); }
   .footer p { font-size: 17px; font-weight: 300; margin-top: 2px; }
 
-  .music { position: fixed; z-index: 70; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border: 0; border-radius: 50%; color: #fff; cursor: pointer; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #f05a62, var(--red) 55%, var(--red-deep)); box-shadow: 0 0 0 3px #fff, 0 10px 20px -8px rgba(0,0,0,.6); }
-  .music .icon { width: 20px; height: 20px; }
-  .music .pause { display: none; }
-  .music.playing .play { display: none; }
-  .music.playing .pause { display: block; }
+  /* music button: same look as the Ali & Suzy invitation (progress ring + little equalizer) */
+  .music { position: fixed; z-index: 70; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 1px solid rgba(212,164,74,.55); background: rgba(251,245,236,.95); color: var(--red); cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 24px -10px rgba(60,10,14,.55); animation: rise .8s var(--ease) backwards; transition: transform .3s var(--ease); }
+  .music:hover { transform: translateY(-2px); }
+  .music > * { grid-area: 1 / 1; }
+  .music .icon { width: 18px; height: 18px; position: relative; z-index: 1; }
+  .music .icon.play { margin-left: 3px; }
+  .music .ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); transform: rotate(-90deg); }
+  .music .ring circle { fill: none; stroke-width: 2; }
+  .music .ring .track { stroke: rgba(212,164,74,.18); }
+  .music .ring .prog { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset .3s linear; }
+  .music .bars { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 3px; height: 18px; }
+  .music .bars i { width: 3px; height: 100%; border-radius: 2px; background: linear-gradient(var(--gold), var(--red)); transform-origin: bottom; transform: scaleY(.3); animation: eq 1s ease-in-out infinite; }
+  .music .bars i:nth-child(1) { animation-delay: -.2s; }
+  .music .bars i:nth-child(2) { animation-delay: -.6s; }
+  .music .bars i:nth-child(3) { animation-delay: -.4s; }
+  .music .bars i:nth-child(4) { animation-delay: -.8s; }
+  .music.playing:hover .bars, .music:not(.playing) .bars { display: none; }
+  .music .icon.pause, .music.playing .icon.play { display: none; }
+  .music.playing:hover .icon.pause { display: block; }
+  @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
 
   .reveal { opacity: 0; translate: 0 26px; transition: opacity 1s var(--ease), translate 1s var(--ease); }
   .reveal.active { opacity: 1; translate: 0 0; }
@@ -401,10 +416,13 @@
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="صورة"><img id="lb-img" alt=""></div>
 
+<!-- Music: "Jingle Bells" (public domain), lofi arrangement made for this page (assets/make-song.py) -->
 <audio id="music" loop preload="auto"></audio>
 <button class="music hidden" id="music-btn" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
+  <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="prog" id="music-prog" cx="27" cy="27" r="25"/></svg>
   <svg class="icon play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5Z"/></svg>
   <svg class="icon pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
 </button>
 
 <script>
@@ -778,7 +796,11 @@
   audio.src = SONG;
   function setPlaying(on) { musicBtn.classList.toggle("playing", on); musicBtn.setAttribute("aria-pressed", on); musicBtn.setAttribute("aria-label", on ? "إيقاف الموسيقى" : "تشغيل الموسيقى"); }
   function play() { if (hasSong || audio.readyState > 0) audio.play().then(() => setPlaying(true)).catch(() => {}); }
-  musicBtn.addEventListener("click", () => { if (audio.paused) play(); else { audio.pause(); setPlaying(false); } });
+  musicBtn.addEventListener("click", e => { e.stopPropagation(); if (audio.paused) play(); else { audio.pause(); setPlaying(false); } });
+  audio.volume = 0.7;
+  const prog = $("music-prog"), RING = 2 * Math.PI * 25;
+  prog.style.strokeDasharray = RING; prog.style.strokeDashoffset = RING;
+  audio.addEventListener("timeupdate", () => { if (audio.duration) prog.style.strokeDashoffset = RING * (1 - audio.currentTime / audio.duration); });
 
   /* ---------- scroll reveal ---------- */
   const observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("active"); observer.unobserve(e.target); } }), { threshold: 0.12 });
