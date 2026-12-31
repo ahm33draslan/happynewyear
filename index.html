@@ -135,8 +135,8 @@
 
   /* countdown cards */
   .cards { display: grid; gap: 18px; }
-  .ccard { position: relative; background: #fff; border-radius: 18px; padding: 24px 16px 22px; text-align: center; box-shadow: 0 22px 40px -24px rgba(124,11,20,.45), 0 2px 0 rgba(0,0,0,.03); overflow: hidden; }
-  .ccard::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px); }
+  .ccard { position: relative; background: #fff; border-radius: 18px; padding: 24px 16px 22px; text-align: center; box-shadow: 0 22px 40px -24px rgba(124,11,20,.45), 0 2px 0 rgba(0,0,0,.03); }
+  .ccard::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 18px 18px 0 0; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px); }
   .ccard .kick { font-size: 14px; color: var(--green-2); font-weight: 500; }
   .ccard h3 { font-size: 22px; font-weight: 600; color: var(--red-deep); margin: 2px 0 14px; }
   .tiles { display: flex; justify-content: center; gap: 10px; direction: ltr; }
@@ -241,6 +241,9 @@
   .music.playing:hover .icon.pause { display: block; }
   @keyframes eq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
 
+  /* snow sitting on the top edge of boxes, cards and buttons (drawn per element in JS) */
+  .snowcap { position: absolute; left: 0; pointer-events: none; z-index: 6; overflow: visible; filter: drop-shadow(0 2px 2px rgba(40,60,95,.28)); }
+  .snowy { position: relative; }
   .reveal { opacity: 0; translate: 0 26px; transition: opacity 1s var(--ease), translate 1s var(--ease); }
   .reveal.active { opacity: 1; translate: 0 0; }
 
@@ -799,6 +802,59 @@
   audio.volume = 0.7;
   const prog = $("music-prog");
   audio.addEventListener("timeupdate", () => { if (audio.duration) prog.style.strokeDashoffset = 100 * (1 - audio.currentTime / audio.duration); });
+
+  /* ---------- snow caps on boxes, cards and buttons ---------- */
+  const SNOWY = ".ccard, .scard, .wed-card, .note, .btn, .tile .face, .music, .gift .lid, .wreath .photo-frame";
+  function capPath(w, s, seed) {
+    let r = seed; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    const top = 11 * s, base = top, body = 6 * s;
+    let d = `M0 ${base + body * .6} C0 ${base - 2 * s} ${4 * s} ${base - 4 * s} ${8 * s} ${base - 4 * s}`;
+    let x = 8 * s;
+    while (x < w - 8 * s) {                       // lumpy top
+      const step = Math.min((14 + rnd() * 22) * s, w - 8 * s - x);
+      const h = (3 + rnd() * 7) * s;
+      d += ` Q${x + step / 2} ${base - h - 3 * s} ${x + step} ${base - 2 * s - rnd() * 3 * s}`;
+      x += step;
+    }
+    d += ` C${w} ${base - 4 * s} ${w} ${base - 1 * s} ${w} ${base + body * .6}`;
+    x = w;
+    while (x > 0) {                               // soft bottom edge with drips
+      const step = Math.min((10 + rnd() * 26) * s, x);
+      const nx = x - step;
+      if (rnd() < .38 && step > 9 * s) {
+        const dl = (5 + rnd() * 11) * s, mid = x - step / 2, wd = Math.min(step / 2.2, 5 * s);
+        d += ` Q${x - step * .15} ${base + body} ${mid + wd} ${base + body + 1}`;
+        d += ` C${mid + wd} ${base + body + dl} ${mid - wd} ${base + body + dl} ${mid - wd} ${base + body + 1}`;
+        d += ` Q${nx + step * .15} ${base + body} ${nx} ${base + body * (.7 + rnd() * .4)}`;
+      } else {
+        d += ` Q${x - step / 2} ${base + body * (1 + rnd() * .6)} ${nx} ${base + body * (.7 + rnd() * .4)}`;
+      }
+      x = nx;
+    }
+    return d + " Z";
+  }
+  function snowCap(el, i) {
+    const w = el.offsetWidth; if (!w) return;
+    let svg = el.querySelector(":scope > .snowcap");
+    if (svg && +svg.dataset.w === w) return;
+    const s = Math.max(.5, Math.min(1, w / 320)), over = 3 * s, W = w + over * 2, H = 34 * s;
+    if (!svg) {
+      svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "snowcap"); svg.setAttribute("aria-hidden", "true");
+      if (getComputedStyle(el).position === "static") el.classList.add("snowy");
+      el.prepend(svg);
+    }
+    svg.dataset.w = w;
+    svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.style.left = -over + "px"; svg.style.top = -11 * s + "px";
+    const id = "sg" + i;
+    svg.innerHTML = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f7fbff"/><stop offset="1" stop-color="#dfe9f5"/></linearGradient></defs>` +
+      `<path d="${capPath(W, s, 7919 * (i + 3))}" fill="url(#${id})"/>` +
+      `<path d="${capPath(W, s, 7919 * (i + 3))}" fill="none" stroke="rgba(255,255,255,.9)" stroke-width="${1.2 * s}" transform="translate(0 -.6)"/>`;
+  }
+  const snowEls = [...document.querySelectorAll(SNOWY)];
+  const snowRO = new ResizeObserver(() => snowEls.forEach(snowCap));
+  snowEls.forEach(el => snowRO.observe(el));
 
   /* ---------- scroll reveal ---------- */
   const observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("active"); observer.unobserve(e.target); } }), { threshold: 0.12 });
