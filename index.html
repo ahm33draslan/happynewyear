@@ -244,6 +244,7 @@
   /* snow sitting on the top edge of boxes, cards and buttons (drawn per element in JS) */
   .snowcap { position: absolute; left: 0; pointer-events: none; z-index: 6; overflow: visible; filter: drop-shadow(0 1px 1px rgba(40,60,95,.3)); }
   .snowy { position: relative; }
+  .wed-count { padding-bottom: 0; }
   .reveal { opacity: 0; translate: 0 26px; transition: opacity 1s var(--ease), translate 1s var(--ease); }
   .reveal.active { opacity: 1; translate: 0 0; }
 
@@ -334,11 +335,6 @@
           <button class="btn" type="button" id="more-fw">صواريخ كمان 🎆</button>
         </div>
       </div>
-      <div class="ccard reveal">
-        <p class="kick">والعدّاد الأهم</p>
-        <h3>باقي على فرحنا</h3>
-        <div class="tiles" id="w-tiles"></div>
-      </div>
     </div>
   </section>
 
@@ -388,8 +384,14 @@
         <p class="wish-out" id="wish-out" style="color:#fff"></p>
         <p class="wish-hint" id="wish-hint" style="color:rgba(255,255,255,.8)">كل زينة جواها أمنية</p>
       </div>
-      <div class="wed-card reveal" style="margin-top:22px">
-        <p class="wish-hint" style="color:var(--gold-light);font-size:15px;margin-bottom:12px">باقي على فرحنا</p>
+    </div>
+  </section>
+
+  <section class="sec cream-bg wed-count">
+    <div class="inner cards">
+      <div class="ccard reveal">
+        <p class="kick">والعدّاد الأهم</p>
+        <h3>باقي على فرحنا</h3>
         <div class="tiles" id="w-tiles-2"></div>
       </div>
     </div>
@@ -764,7 +766,6 @@
   function makeTiles(box, labels) { box.innerHTML = labels.map(l => `<div class="tile"><div class="face"><b>00</b></div><small>${l}</small></div>`).join(""); return [...box.querySelectorAll("b")]; }
   function setTile(el, v) { const t = String(v).padStart(2, "0"); if (el.textContent !== t) { el.textContent = t; el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); } }
   const nyT = makeTiles($("ny-tiles"), ["ساعة", "دقيقة", "ثانية"]);
-  const wT = makeTiles($("w-tiles"), ["يوم", "ساعة", "دقيقة"]);
   const wT2 = makeTiles($("w-tiles-2"), ["يوم", "ساعة", "دقيقة"]);
   let celebrated = false, pageOpen = false;
   function celebrate() { celebrated = true; $("ny-live").classList.add("hidden"); $("ny-done").classList.remove("hidden"); document.title = "سنة سعيدة يا عهد 🎆 2027"; if (pageOpen) show(20); }
@@ -773,7 +774,7 @@
     if (d <= 0) { if (!celebrated) celebrate(); }
     else [Math.floor(d / 36e5), Math.floor(d / 6e4) % 60, Math.floor(d / 1e3) % 60].forEach((v, i) => setTile(nyT[i], v));
     const w = Math.max(0, WEDDING - now);
-    [Math.floor(w / 864e5), Math.floor(w / 36e5) % 24, Math.floor(w / 6e4) % 60].forEach((v, i) => { setTile(wT[i], v); setTile(wT2[i], v); });
+    [Math.floor(w / 864e5), Math.floor(w / 36e5) % 24, Math.floor(w / 6e4) % 60].forEach((v, i) => { setTile(wT2[i], v); });
   }
   tick(); setInterval(tick, 1000);
 
