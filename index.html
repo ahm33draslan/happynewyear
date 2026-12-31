@@ -222,17 +222,17 @@
   .footer p { font-size: 17px; font-weight: 300; margin-top: 2px; }
 
   /* music button: same look as the Ali & Suzy invitation (progress ring + little equalizer) */
-  .music { position: fixed; z-index: 70; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 1px solid rgba(212,164,74,.55); background: rgba(251,245,236,.95); color: var(--red); cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 24px -10px rgba(60,10,14,.55); animation: rise .8s var(--ease) backwards; transition: transform .3s var(--ease); }
+  .music { position: fixed; z-index: 70; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 62px; height: 46px; padding: 0; border-radius: 14px; border: 0; background: radial-gradient(circle at 30% 25%, #e0404a, var(--red) 55%, #7d0c14); color: var(--gold-light); cursor: pointer; display: grid; place-items: center; box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 10px 22px -8px rgba(60,10,14,.7); animation: rise .8s var(--ease) backwards; transition: transform .3s var(--ease); }
   .music:hover { transform: translateY(-2px); }
   .music > * { grid-area: 1 / 1; }
   .music .icon { width: 18px; height: 18px; position: relative; z-index: 1; }
   .music .icon.play { margin-left: 3px; }
-  .music .ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); transform: rotate(-90deg); }
-  .music .ring circle { fill: none; stroke-width: 2; }
-  .music .ring .track { stroke: rgba(212,164,74,.18); }
-  .music .ring .prog { stroke: var(--gold); stroke-linecap: round; transition: stroke-dashoffset .3s linear; }
+  .music .ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .music .ring rect { fill: none; stroke-width: 2; }
+  .music .ring .track { stroke: rgba(246,220,149,.3); }
+  .music .ring .prog { stroke: var(--gold-light); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .3s linear; filter: drop-shadow(0 0 3px rgba(246,220,149,.7)); }
   .music .bars { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 3px; height: 18px; }
-  .music .bars i { width: 3px; height: 100%; border-radius: 2px; background: linear-gradient(var(--gold), var(--red)); transform-origin: bottom; transform: scaleY(.3); animation: eq 1s ease-in-out infinite; }
+  .music .bars i { width: 3px; height: 100%; border-radius: 2px; background: linear-gradient(#fff3c9, var(--gold)); transform-origin: bottom; transform: scaleY(.3); animation: eq 1s ease-in-out infinite; }
   .music .bars i:nth-child(1) { animation-delay: -.2s; }
   .music .bars i:nth-child(2) { animation-delay: -.6s; }
   .music .bars i:nth-child(3) { animation-delay: -.4s; }
@@ -419,7 +419,7 @@
 <!-- Music: copyright-free Christmas background track (Velario Music), end silence trimmed so it loops -->
 <audio id="music" loop preload="auto"></audio>
 <button class="music hidden" id="music-btn" type="button" aria-label="تشغيل الموسيقى" aria-pressed="false">
-  <svg class="ring" viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="prog" id="music-prog" cx="27" cy="27" r="25"/></svg>
+  <svg class="ring" viewBox="0 0 62 46" aria-hidden="true"><rect class="track" x="1" y="1" width="60" height="44" rx="13" pathLength="100"/><rect class="prog" id="music-prog" x="1" y="1" width="60" height="44" rx="13" pathLength="100"/></svg>
   <svg class="icon play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5Z"/></svg>
   <svg class="icon pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.2v14H7zM13.8 5H17v14h-3.2z"/></svg>
   <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -798,9 +798,8 @@
   function play() { if (hasSong || audio.readyState > 0) audio.play().then(() => setPlaying(true)).catch(() => {}); }
   musicBtn.addEventListener("click", e => { e.stopPropagation(); if (audio.paused) play(); else { audio.pause(); setPlaying(false); } });
   audio.volume = 0.7;
-  const prog = $("music-prog"), RING = 2 * Math.PI * 25;
-  prog.style.strokeDasharray = RING; prog.style.strokeDashoffset = RING;
-  audio.addEventListener("timeupdate", () => { if (audio.duration) prog.style.strokeDashoffset = RING * (1 - audio.currentTime / audio.duration); });
+  const prog = $("music-prog");
+  audio.addEventListener("timeupdate", () => { if (audio.duration) prog.style.strokeDashoffset = 100 * (1 - audio.currentTime / audio.duration); });
 
   /* ---------- scroll reveal ---------- */
   const observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("active"); observer.unobserve(e.target); } }), { threshold: 0.12 });
