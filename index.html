@@ -869,7 +869,8 @@
       `<path d="${top}${bot}Z" fill="url(#${id})"/>` +
       `<path d="${top}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".95"/>` + glints;
   }
-  const snowEls = [...document.querySelectorAll(SNOWY)];
+  // about 30% of elements stay bare so it looks natural (the gift lid always keeps its snow)
+  const snowEls = [...document.querySelectorAll(SNOWY)].filter((el, i) => el.matches(".gift .lid") || mulberry(i * 7919 + 2027)() > .3);
   const snowRO = new ResizeObserver(() => snowEls.forEach(snowCap));
   snowEls.forEach(el => snowRO.observe(el));
 
