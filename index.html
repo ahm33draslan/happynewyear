@@ -43,7 +43,7 @@
   .hand { font-family: "A Arslan Wessam B", "Playpen Sans Arabic", serif; font-weight: 400; }
   .vibes { font-family: "Great Vibes", cursive; direction: ltr; display: inline-block; }
   .red-bg { position: relative; color: #fff; background: var(--flakes), radial-gradient(ellipse at 50% 30%, #d0222c, var(--red) 45%, var(--red-deep) 100%); }
-  .cream-bg { position: relative; background: radial-gradient(ellipse at 50% 0%, #fff, var(--cream) 70%); }
+  .cream-bg { position: relative; background: var(--cream); }
 
   /* ---------- pine garland with hanging baubles ---------- */
   .garland { position: absolute; top: 0; left: 0; right: 0; height: 130px; z-index: 4; pointer-events: none; }
@@ -145,7 +145,7 @@
     background: linear-gradient(180deg, #d42a32 0 49.5%, #a8121c 50.5% 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 18px -8px rgba(124,11,20,.7); }
   .tile .face::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.25); }
   .tile b { font-weight: 600; font-size: 38px; line-height: 1; font-variant-numeric: tabular-nums; }
-  .tile b.flip { animation: flip .45s var(--ease); }
+  .tile b.flip { animation: flip .35s var(--ease); }
   .tile small { display: block; margin-top: 9px; font-size: 13px; color: var(--muted); }
   .celebrate .y { font-family: "Great Vibes", cursive; font-size: clamp(80px, 25vw, 120px); line-height: 1.05; color: var(--red); direction: ltr; text-shadow: 0 6px 18px rgba(179,20,31,.25); }
   .celebrate p { font-size: 18px; line-height: 1.9; }
@@ -163,9 +163,9 @@
 
   /* story cards */
   .story { display: grid; gap: 30px; }
-  .scard { position: relative; background: #fff; border-radius: 22px; padding: 26px 20px 20px; box-shadow: 0 26px 46px -28px rgba(124,11,20,.55); }
+  .scard { position: relative; color: var(--ink); background: #fff; border-radius: 22px; padding: 26px 20px 20px; box-shadow: 0 26px 46px -28px rgba(124,11,20,.55); }
   .scard .sprig { position: absolute; top: -26px; left: -14px; width: 112px; pointer-events: none; transform: rotate(-8deg); }
-  .scard:nth-child(even) .sprig { left: auto; right: -14px; transform: scaleX(-1) rotate(-8deg); }
+  .scard:nth-child(even) .sprig { transform: rotate(14deg) translateY(-4px); }
   .scard .no { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; font-weight: 600; font-size: 15px; background: radial-gradient(circle at 35% 30%, #f05a62, var(--red) 55%, var(--red-deep)); box-shadow: 0 4px 8px rgba(124,11,20,.4); vertical-align: middle; margin-left: 8px; }
   .scard h3 { display: inline; font-size: 23px; font-weight: 600; color: var(--red-deep); vertical-align: middle; }
   .scard p { margin-top: 12px; font-size: 16.5px; line-height: 2; }
@@ -199,7 +199,7 @@
 
   /* wishes */
   .wish-sec { padding-top: 150px; overflow: hidden; }
-  .orns { position: relative; height: 170px; max-width: 420px; margin: -150px auto 0; }
+  .orns { position: relative; height: 215px; max-width: 420px; margin: -150px auto 0; }
   .orns .hang { cursor: pointer; pointer-events: auto; }
   .orns .hang .bauble { transition: transform .4s var(--spring); }
   .orns .hang.open .bauble { transform: translateX(-50%) scale(.86); }
@@ -236,7 +236,7 @@
   @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
   @keyframes halo { 0%, 100% { opacity: .65; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } }
   @keyframes shimmer { 0%, 100% { text-shadow: 0 0 14px rgba(246,220,149,.3); } 50% { text-shadow: 0 0 30px rgba(246,220,149,.9); } }
-  @keyframes flip { from { transform: rotateX(-90deg); opacity: .2; } }
+  @keyframes flip { from { transform: translateY(-6px); opacity: .35; } }
   @keyframes swing { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 </style>
@@ -354,7 +354,7 @@
             <path d="M70 12l4-7h8l4 7-8 6Z" fill="#fff" stroke="#d4a44a" stroke-width="1.2"/>
           </svg>
           <div class="date hand">19 مارس</div>
-          <small>يوم فرحنا</small>
+          <small>2027</small>
         </div>
         <svg class="bow" viewBox="0 0 200 120" style="--bow:url(#satin-red)" aria-hidden="true"><use href="#bow"/></svg>
       </div>
@@ -494,11 +494,14 @@
     c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.fillStyle = "rgba(255,255,255,.8)"; c.beginPath(); c.arc(x - r * .35, y - r * .35, r * .22, 0, 6.283); c.fill();
   }
   function pinecone(c, x, y, s, ang) {
-    c.save(); c.translate(x, y); c.rotate(ang);
-    for (let i = 0; i < 7; i++) for (let j = -1; j <= 1; j++) {
-      const py = i * 3.4 * s, px = j * (4.2 - i * .4) * s;
-      const g = c.createLinearGradient(px, py - 3 * s, px, py + 3 * s); g.addColorStop(0, "#8a5a32"); g.addColorStop(1, "#4a2c16");
-      c.fillStyle = g; c.beginPath(); c.ellipse(px, py, 3.2 * s, 2.4 * s, 0, 0, 6.283); c.fill();
+    c.save(); c.translate(x, y); c.rotate(ang); c.scale(s * .8, s * .8);
+    for (let i = 8; i >= 0; i--) {
+      const py = i * 2.6, wdt = 5.6 * Math.sin(Math.PI * (i + 1.4) / 11);
+      for (let j = -1; j <= 1; j++) {
+        const px = j * wdt * .55, g = c.createRadialGradient(px - 1, py - 1, .4, px, py, 3.4);
+        g.addColorStop(0, "#b9824f"); g.addColorStop(.7, "#7a4b26"); g.addColorStop(1, "#3d2210");
+        c.fillStyle = g; c.beginPath(); c.ellipse(px, py, wdt * .5 + .8, 2.3, 0, 0, Math.PI); c.fill();
+      }
     }
     c.restore();
   }
@@ -546,9 +549,10 @@
         const half = (y - top) / (base - top) * maxHalf, per = Math.max(2, Math.round(half / 22));
         for (let k = 0; k < per; k++) for (const side of [-1, 1]) {
           const ang = side > 0 ? rr(.2, .65) : Math.PI - rr(.2, .65);
-          const sx = cx + side * rr(0, half * .25);
+          const sx = cx + side * rr(-half * .12, half * .2);
           branch(c, sx, y - rr(0, 6), ang, half * rr(.55, 1.02), .95, pass / 2.2 + (1 - y / base) * .2 + rr(-.1, .1));
         }
+        for (let k = 0; k < 2; k++) branch(c, cx + rr(-6, 6), y - rr(0, 6), Math.PI / 2 + rr(-.7, .7), half * rr(.25, .5), .95, pass / 2.2 + rr(-.1, .1));
         if (pass === 2) for (let k = 0; k < per; k++) { // short front branches for depth
           const fx = cx + rr(-half * .8, half * .8); branch(c, fx, y - rr(0, 8), Math.PI / 2 + rr(-.9, .9), rr(10, 20), .9, .85 + rr(0, .2));
         }
@@ -556,7 +560,7 @@
     }
     // gold bead garland swags
     c.strokeStyle = "rgba(242,214,138,.9)"; c.lineWidth = 1.6; c.setLineDash([1, 4]);
-    [[120, 70], [200, 110], [280, 140], [350, 158]].forEach(([y, hw]) => { c.beginPath(); c.moveTo(cx - hw, y - 14); c.quadraticCurveTo(cx, y + 22, cx + hw, y - 6); c.stroke(); });
+    [130, 205, 280, 350].forEach(y => { const hw = (y - 14 - top) / (base - top) * maxHalf * .78; c.beginPath(); c.moveTo(cx - hw, y - 14); c.quadraticCurveTo(cx, y + 22, cx + hw, y - 8); c.stroke(); });
     c.setLineDash([]);
     // baubles
     for (let i = 0; i < 26; i++) {
