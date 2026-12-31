@@ -140,7 +140,7 @@
   .ccard .kick { font-size: 14px; color: var(--green-2); font-weight: 500; }
   .ccard h3 { font-size: 22px; font-weight: 600; color: var(--red-deep); margin: 2px 0 14px; }
   .tiles { display: flex; justify-content: center; gap: 10px; direction: ltr; }
-  .tile { width: 78px; }
+  .tile { width: 78px; text-align: center; }
   .tile .face { position: relative; height: 80px; border-radius: 12px; display: grid; place-items: center; perspective: 300px; color: #fff;
     background: linear-gradient(180deg, #d42a32 0 49.5%, #a8121c 50.5% 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 18px -8px rgba(124,11,20,.7); }
   .tile .face::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.25); }
@@ -156,10 +156,10 @@
 
   /* the wreath around our photo */
   .wreath { position: relative; width: min(92vw, 420px); aspect-ratio: 1; margin: 0 auto; }
-  .wreath .photo { position: absolute; left: 50%; top: 50%; width: 58%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 5px #fff, 0 0 0 7px rgba(212,164,74,.7), 0 16px 30px -10px rgba(0,0,0,.6); }
-  .wreath .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block; }
+  .wreath .photo { position: absolute; z-index: 2; left: 50%; top: 50%; width: 54%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 4px #c99a3f, 0 0 0 7px #fff3c9, 0 0 0 9px rgba(201,154,63,.8), 0 18px 34px -10px rgba(0,0,0,.6); }
+  .wreath .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; display: block; }
   .wreath canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .wreath .bow { position: absolute; left: 50%; bottom: 3%; width: 36%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+  .wreath .bow { position: absolute; z-index: 3; left: 50%; bottom: 3%; width: 36%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
 
   /* story cards */
   .story { display: grid; gap: 30px; }
@@ -328,7 +328,7 @@
   <section class="sec cream-bg" style="padding-top:10px">
     <div class="inner">
       <div class="wreath reveal">
-        <div class="photo"><img src="assets/photos/our-engagement-3.jpg" alt="أحمد وعهد"></div>
+        <div class="photo"><img src="assets/photos/us-wreath.jpg" alt="أحمد وعهد"></div>
         <canvas class="wreath-canvas" data-seed="3"></canvas>
         <svg class="bow" viewBox="0 0 200 120" style="--bow:url(#satin-red)" aria-hidden="true"><use href="#bow"/></svg>
       </div>
