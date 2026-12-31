@@ -16,4 +16,4 @@ Photos live in `assets/photos/` (resized, location data removed).
 To see the midnight celebration early, open the page with `?preview=midnight` at the end of the link.
 
 ## Music
-`assets/song.mp3` is a lofi arrangement of "Jingle Bells" (public-domain tune), made from scratch for this page by `assets/make-song.py` and built to loop without a seam. It starts when Ahd opens the gift; the button at the bottom right pauses and plays it.
+`assets/song.mp3` is the copyright-free Christmas background track Ahmed chose (Velario Music), with the silence at its end trimmed so it loops smoothly. It starts when Ahd opens the gift; the button at the bottom right pauses and plays it.
