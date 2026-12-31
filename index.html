@@ -103,9 +103,9 @@
   .moon { position: absolute; top: 46px; left: 9%; width: 54px; height: 54px; border-radius: 50%; background: radial-gradient(circle at 38% 38%, #fffbe8, #f1e3b3 60%, #d9c58c); box-shadow: 0 0 40px 10px rgba(255,244,200,.25); }
   .scene .hello { position: relative; z-index: 2; text-align: center; padding: 0 18px; }
   .scene .hello p { font-size: 17px; color: var(--gold-light); }
-  .scene h1 { font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: clamp(50px, 15vw, 84px); line-height: 1.25; text-shadow: 0 0 24px rgba(243,220,151,.35); }
+  .scene h1 { font-family: "Aref Ruqaa", serif; font-weight: 700; font-size: clamp(50px, 15vw, 84px); line-height: 1.4; text-shadow: 0 0 24px rgba(243,220,151,.35); }
   .scene h1 .name { color: var(--gold-light); display: inline-block; animation: shimmer 4s ease-in-out infinite; }
-  .scene .sub { margin-top: 6px; font-size: 18px; line-height: 1.8; color: rgba(253,251,246,.92) !important; }
+  .scene .sub { margin-top: 18px; font-size: 18px; line-height: 1.8; color: rgba(253,251,246,.92) !important; }
   .scene .sub b { color: var(--gold-light); font-weight: 600; }
   .tree-svg { position: relative; z-index: 1; width: min(100%, 520px); margin-top: auto; display: block; }
   .tree-svg .bulb { animation: blink 1.8s ease-in-out infinite; }
@@ -234,8 +234,6 @@
   .note {
     position: relative; margin: 74px 0 0; padding: 38px 24px 26px; color: var(--cocoa); text-align: right;
     background-color: #fffdf8; border-radius: 4px;
-    background-image: repeating-linear-gradient(180deg, transparent 0 39px, rgba(193,39,45,.13) 39px 40px);
-    background-position: 0 20px;
     box-shadow: 0 30px 50px -24px rgba(0,0,0,.9);
   }
   .note::before { content: ""; position: absolute; inset: 8px; border: 2px dashed rgba(193,39,45,.35); border-radius: 2px; pointer-events: none; }
@@ -324,7 +322,7 @@
       <div class="tag">عهد<small>من أحمد</small></div>
     </div>
   </div>
-  <svg class="snowbank" viewBox="0 0 520 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C60 18 110 30 160 26s90-18 140-12 70 22 120 16 70-14 100-8V70H0Z" fill="#e7eef4"/><path d="M0 52c70-14 140-6 200-10s120-14 190-6 100 10 130 6V70H0Z" fill="#fdfbf6"/></svg>
+  <svg class="snowbank" viewBox="0 0 520 70" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="260" cy="58" rx="250" ry="10" fill="rgba(0,0,0,.25)"/><path d="M14 56C40 30 120 16 260 18S470 26 506 56Q260 72 14 56Z" fill="#e7eef4"/><path d="M40 56C80 40 160 32 270 33S440 40 480 56Q260 66 40 56Z" fill="#fdfbf6"/></svg>
   <p class="gift-hint" id="hint"><b>👆</b> دوسي على الهدية وافتحيها</p>
 </section>
 
@@ -540,6 +538,8 @@
     svg.innerHTML = `<path class="wire" d="${d}"/>${b}`;
   }
 
+  let lightsT; story.addEventListener("load", () => { clearTimeout(lightsT); lightsT = setTimeout(() => pageOpen && storyLights(), 200); }, true);
+
   /* ---------- lightbox ---------- */
   const lb = $("lightbox");
   story.addEventListener("click", e => {
@@ -693,7 +693,7 @@
       giftView.classList.add("hidden"); page.classList.remove("hidden"); pageOpen = true;
       if (hasSong) musicBtn.classList.remove("hidden");
       scrollTo({ top: 0, behavior: "instant" });
-      storyLights();
+      storyLights(); setTimeout(storyLights, 1500);
       revealables().forEach(el => observer.observe(el));
       if (celebrated) setTimeout(() => show(20), 600);
     }, 2600);
