@@ -134,9 +134,9 @@
   .scallop-bot::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 16px; background: radial-gradient(circle at 12px 16px, var(--cream) 11px, transparent 12px) repeat-x; background-size: 24px 16px; z-index: 3; }
 
   /* countdown cards */
-  .cards { display: grid; gap: 18px; }
+  .cards { display: grid; gap: 34px; }
   .ccard { position: relative; background: #fff; border-radius: 18px; padding: 24px 16px 22px; text-align: center; box-shadow: 0 22px 40px -24px rgba(124,11,20,.45), 0 2px 0 rgba(0,0,0,.03); }
-  .ccard::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 18px 18px 0 0; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px); }
+  .ccard::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: repeating-linear-gradient(-45deg, var(--red) 0 10px, #fff 10px 20px) top / 100% 6px no-repeat; }
   .ccard .kick { font-size: 14px; color: var(--green-2); font-weight: 500; }
   .ccard h3 { font-size: 22px; font-weight: 600; color: var(--red-deep); margin: 2px 0 14px; }
   .tiles { display: flex; justify-content: center; gap: 10px; direction: ltr; }
@@ -162,7 +162,7 @@
   .wreath .bow { position: absolute; z-index: 3; left: 50%; bottom: 3%; width: 36%; transform: translateX(-50%); filter: drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
 
   /* story cards */
-  .story { display: grid; gap: 30px; }
+  .story { display: grid; gap: 44px; }
   .scard { position: relative; color: var(--ink); background: #fff; border-radius: 22px; padding: 26px 20px 20px; box-shadow: 0 26px 46px -28px rgba(124,11,20,.55); }
   .scard .sprig { position: absolute; z-index: 7; top: -26px; left: -14px; width: 112px; pointer-events: none; transform: rotate(-8deg); }
   .scard:nth-child(even) .sprig { transform: rotate(14deg) translateY(-4px); }
@@ -829,7 +829,14 @@
     const ss = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
     const rampL = rL * .55 + 6 + rnd() * 10, rampR = rR * .55 + 6 + rnd() * 10;
     const taper = x => ss((x - rL * .35) / rampL) * ss((w - rR * .35 - x) / rampR);
-    const T = Math.max(3.5, Math.min(12, w * .035)) * (.8 + rnd() * .45);
+    let T = Math.max(3.5, Math.min(12, w * .035)) * (.8 + rnd() * .45);
+    // never let the snow reach the element above (cards stacked in a list, a heading, ...)
+    let prev = el.previousElementSibling;
+    while (prev && (prev.offsetHeight === 0 || getComputedStyle(prev).position === "absolute")) prev = prev.previousElementSibling;
+    if (prev) {
+      const room = el.offsetParent === prev.offsetParent ? el.offsetTop - prev.offsetTop - prev.offsetHeight - 3 : el.getBoundingClientRect().top - prev.getBoundingClientRect().bottom - 3;
+      T = Math.max(2, Math.min(T, room / 2));
+    }
     const n1 = noise1(rnd, w), n2 = noise1(rnd, w);
     const lumps = Array.from({ length: Math.max(1, Math.round(w / 70 * (.6 + rnd()))) },
       () => ({ x: rnd() * w, s: (8 + rnd() * 26) * Math.min(1, w / 200 + .3), a: T * (.25 + rnd() * .6) }));
@@ -871,7 +878,8 @@
       `<path d="${top}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".95"/>` + glints;
   }
   // about 30% of elements stay bare so it looks natural (the gift lid always keeps its snow)
-  const snowEls = [...document.querySelectorAll(SNOWY)].filter((el, i) => el.matches(".gift .lid") || mulberry(i * 7919 + 2027)() > .3);
+  // every card keeps its snow; about 10% of the small things (tiles, buttons) stay bare so it looks natural
+  const snowEls = [...document.querySelectorAll(SNOWY)].filter((el, i) => !el.matches(".tile .face, .btn") || mulberry(i * 7919 + 2027)() > .25);
   const snowRO = new ResizeObserver(() => snowEls.forEach(snowCap));
   snowEls.forEach(el => snowRO.observe(el));
 
